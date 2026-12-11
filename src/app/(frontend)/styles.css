@@ -1,0 +1,330 @@
+:root {
+  --bg: #fbfbf9;
+  --ink: #1b1b1a;
+  --soft: #8c8b86;
+  --strong: #000;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121211;
+    --ink: #dcdad2;
+    --soft: #6f6e69;
+    --strong: #fff;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.screen {
+  max-width: calc(80ch + 2 * clamp(1rem, 5vw, 3rem));
+  min-height: 100%;
+  padding: clamp(1.5rem, 6vh, 4rem) clamp(1rem, 5vw, 3rem) 4rem;
+}
+/* the man page: one blank line between sections, bodies indented 7 columns */
+.man h2 {
+  margin: 1.6em 0 0;
+  font: inherit;
+  font-weight: 700;
+}
+.man p {
+  margin: 0;
+  padding-left: 7ch;
+}
+.man p + p {
+  margin-top: 1.6em;
+}
+.man .bar:last-child {
+  margin-top: 1.6em;
+}
+/* too narrow for the centred title: keep the page name on both sides, as man does */
+@media (max-width: 480px) {
+  .man .bar:first-child .dim {
+    display: none;
+  }
+}
+.bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 2ch;
+}
+b {
+  font-weight: 700;
+}
+u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.dim {
+  color: var(--soft);
+}
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--soft);
+  text-underline-offset: 2px;
+}
+/* hovered links go full white (full black in light mode) */
+a:hover {
+  color: var(--strong);
+  text-decoration-color: var(--strong);
+}
+
+.toggle {
+  position: fixed;
+  left: clamp(1rem, 5vw, 3rem);
+  bottom: clamp(1rem, 4vh, 2rem);
+  z-index: 20;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--soft);
+  cursor: pointer;
+}
+.toggle::before {
+  /* a bigger tap target on phones, without moving the label */
+  content: '';
+  position: absolute;
+  inset: -0.75rem;
+}
+.toggle:hover {
+  color: var(--ink);
+}
+.toggle:focus-visible {
+  outline: 1px dashed currentColor;
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------
+   crt mode
+   --------------------------------------------------------------- */
+html.crt:not(.gl) {
+  --bg: #050906;
+  --ink: #a4ffc0;
+  --soft: #4c9a63;
+  --bright: #e2ffea;
+  color-scheme: dark;
+}
+html.crt:not(.gl) body {
+  background: radial-gradient(ellipse 90% 80% at 50% 45%, #0c1a10 0%, #050906 75%);
+  text-shadow:
+    0.6px 0 0 rgba(255, 50, 90, 0.28),
+    -0.6px 0 0 rgba(50, 150, 255, 0.28),
+    0 0 4px rgba(110, 255, 150, 0.45),
+    0 0 14px rgba(110, 255, 150, 0.16);
+}
+html.crt:not(.gl) :is(b, h2) {
+  color: var(--bright);
+}
+html.crt:not(.gl) .dim {
+  text-shadow: 0 0 4px rgba(110, 255, 150, 0.2);
+}
+html.crt:not(.gl) a {
+  text-decoration-color: currentColor;
+}
+html.crt:not(.gl) a:hover,
+html.crt:not(.gl) a:focus-visible {
+  color: var(--bg);
+  background: var(--ink);
+  text-decoration: none;
+  text-shadow: none;
+  box-shadow: 0 0 10px rgba(110, 255, 150, 0.5);
+  outline: none;
+}
+html.crt:not(.gl) ::selection {
+  color: var(--bg);
+  background: var(--ink);
+  text-shadow: none;
+}
+
+.fx {
+  display: none;
+}
+html.crt .fx {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  overflow: hidden;
+  /* the pixel grid */
+  background:
+    linear-gradient(rgba(0, 0, 0, 0) 66%, rgba(0, 0, 0, 0.45) 66%) 0 0 / 100% 3px,
+    linear-gradient(90deg, rgba(0, 0, 0, 0) 66%, rgba(0, 0, 0, 0.45) 66%) 0 0 / 3px 100%;
+}
+/* the tube: rounded corners, dark edges */
+html.crt .fx::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: clamp(14px, 3.5vmin, 36px);
+  box-shadow:
+    0 0 0 60vmax #000,
+    inset 0 0 clamp(60px, 14vmin, 160px) rgba(0, 0, 0, 0.9),
+    inset 0 0 6px 2px rgba(0, 0, 0, 0.9);
+}
+/* static and flicker */
+html.crt .fx::after {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+  animation:
+    static 0.4s steps(4) infinite,
+    flicker 3s steps(1) infinite;
+}
+/* the refresh band rolling down */
+.fx .roll {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 25vh;
+  background: linear-gradient(
+    rgba(140, 255, 180, 0),
+    rgba(140, 255, 180, 0.04) 50%,
+    rgba(140, 255, 180, 0)
+  );
+  animation: roll 9s linear infinite;
+}
+@keyframes static {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-6%, 4%);
+  }
+  50% {
+    transform: translate(5%, -7%);
+  }
+  75% {
+    transform: translate(-3%, -2%);
+  }
+}
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 0.07;
+  }
+  41% {
+    opacity: 0.1;
+  }
+  43% {
+    opacity: 0.06;
+  }
+  78% {
+    opacity: 0.09;
+  }
+}
+@keyframes roll {
+  from {
+    transform: translateY(-30vh);
+  }
+  to {
+    transform: translateY(130vh);
+  }
+}
+
+/* power on and off */
+html.crt.boot:not(.gl) .screen {
+  animation: power-on 1.4s ease-out both;
+}
+html.crt.shutdown:not(.gl) .screen {
+  animation: power-off 0.8s ease-in both;
+}
+@keyframes power-on {
+  from {
+    opacity: 0;
+    filter: blur(1px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+@keyframes power-off {
+  from {
+    opacity: 1;
+    filter: none;
+  }
+  to {
+    opacity: 0;
+    filter: blur(1px);
+  }
+}
+
+/* cross-fade between the plain page and the tube */
+body {
+  transition: background-color 0.6s ease;
+}
+.screen,
+.toggle {
+  transition: opacity 0.6s ease;
+}
+
+/* webgl mode: the page stays laid out (for layout, focus, screen readers)
+   but is drawn by the shader instead */
+#crt {
+  display: none;
+}
+/* in shader mode the page is redrawn into a canvas. canvases can't use the system monospace
+   keyword (safari falls back to a different font than the page), so use fonts every canvas can
+   name: the hidden page and its drawing then always match */
+html.crt.gl {
+  --mono: Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
+}
+html.crt.gl #crt {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+  transition: opacity 0.6s ease;
+}
+@starting-style {
+  html.crt.gl #crt {
+    opacity: 0;
+  }
+}
+html.crt.gl .screen,
+html.crt.gl .toggle {
+  opacity: 0;
+}
+html.crt.gl .fx {
+  display: none;
+}
+html.crt.gl body {
+  background: #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.crt .fx::after,
+  .fx .roll {
+    animation: none;
+  }
+  html.crt.boot .screen,
+  html.crt.shutdown .screen {
+    animation: none;
+  }
+  body,
+  .screen,
+  .toggle,
+  html.crt.gl #crt {
+    transition: none;
+  }
+}
